@@ -217,3 +217,18 @@ AI assistance was used during development for code guidance, debugging, test-cas
 ---
 
 **ContextWar AI — Making decisions traceable through evidence.**
+
+## Deployment Verification
+
+- **Platform:** Vercel
+- **Production URL:** https://context-war-ai.vercel.app/
+- **API Documentation:** https://context-war-ai.vercel.app/docs
+- **GitHub Branch:** main
+- **Latest GitHub Commit:** fb586f7
+
+### Verified API Test
+
+- **Input:** Final policy requiring CGPA of at least 7.0 and zero active backlogs; student record showing CGPA 8.2 and zero active backlogs.
+- **Output Decision:** `eligible`
+- **Supporting Evidence:** `D1`, `D2`
+- **HTTP Status:** `200 OK`
