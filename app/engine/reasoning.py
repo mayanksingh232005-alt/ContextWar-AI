@@ -5,33 +5,51 @@ import re
 class UnifiedReasoningEngine:
 
     def extract_cgpa(self, text):
-        match = re.search(
+        patterns = [
             r"\bCGPA\s*(?:is|:|=)\s*([0-9]+(?:\.[0-9]+)?)",
-            text,
-            re.IGNORECASE
-        )
-        return float(match.group(1)) if match else None
+            r"\bCGPA\s+of\s+([0-9]+(?:\.[0-9]+)?)"
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                value = float(match.group(1))
+                if 0 <= value <= 10:
+                    return value
+
+        return None
 
     def extract_backlogs(self, text):
-        match = re.search(
+        patterns = [
             r"(?:has|have|with)\s+(zero|[0-9]+)\s+active backlogs",
-            text,
-            re.IGNORECASE
-        )
+            r"active backlogs\s*(?:are|:|=)\s*(zero|[0-9]+)"
+        ]
 
-        if not match:
-            return None
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
 
-        value = match.group(1).lower()
-        return 0 if value == "zero" else int(value)
+            if match:
+                value = match.group(1).lower()
+                return 0 if value == "zero" else int(value)
+
+        return None
 
     def extract_required_cgpa(self, text):
-        match = re.search(
+        patterns = [
             r"CGPA\s+must\s+be\s+at\s+least\s+([0-9]+(?:\.[0-9]+)?)",
-            text,
-            re.IGNORECASE
-        )
-        return float(match.group(1)) if match else None
+            r"CGPA\s+of\s+at\s+least\s+([0-9]+(?:\.[0-9]+)?)",
+            r"minimum\s+CGPA\s*(?:of|is|:)?\s*([0-9]+(?:\.[0-9]+)?)"
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+
+            if match:
+                value = float(match.group(1))
+                if 0 <= value <= 10:
+                    return value
+
+        return None
 
     def resolve_fact(self, documents, extractor):
         regular = []
@@ -115,10 +133,10 @@ class UnifiedReasoningEngine:
 
             evidence = [policy["id"]]
 
-            if cgpa:
+            if cgpa is not None:
                 evidence.append(cgpa["id"])
 
-            if backlogs:
+            if backlogs is not None:
                 evidence.append(backlogs["id"])
 
             return self.build_result(
