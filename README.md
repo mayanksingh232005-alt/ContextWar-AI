@@ -224,7 +224,7 @@ AI assistance was used during development for code guidance, debugging, test-cas
 - **Production URL:** https://context-war-ai.vercel.app/
 - **API Documentation:** https://context-war-ai.vercel.app/docs
 - **GitHub Branch:** main
-- **Latest GitHub Commit:** fb586f7
+- **Latest GitHub Commit:** 6d9e6ff
 
 ### Verified API Test
 
