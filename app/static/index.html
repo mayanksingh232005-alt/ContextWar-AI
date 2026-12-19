@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContextWar AI | Decision Intelligence</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Inter,Arial,sans-serif;
+  background:#090d18;color:#eef2ff;
+  min-height:100vh;
+}
+header{
+  height:76px;border-bottom:1px solid #202a3d;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 6%;background:#0d1423;
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#8b7cff}
+.status{font-size:12px;color:#64e6aa}
+.container{max-width:1150px;margin:45px auto;padding:0 22px}
+.tag{color:#9c91ff;font-size:12px;font-weight:700;letter-spacing:2px}
+h1{font-size:38px;margin:13px 0}
+.subtitle{color:#94a3b8;line-height:1.7;margin-bottom:35px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+.panel{
+  background:#111a2b;border:1px solid #26334b;
+  border-radius:16px;padding:25px;
+}
+h2{font-size:17px;margin-bottom:20px}
+label{display:block;color:#b8c4d9;font-size:13px;margin:17px 0 8px}
+input,textarea{
+  width:100%;background:#0a1220;border:1px solid #34425c;
+  border-radius:9px;padding:13px;color:white;font:inherit;
+  outline:none;
+}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{border-color:#8b7cff}
+button{
+  border:0;border-radius:9px;padding:13px 20px;
+  background:#7965f5;color:white;font-weight:700;
+  cursor:pointer;font-size:14px;
+}
+button:hover{background:#927fff}
+.primary{width:100%;margin-top:20px}
+.secondary{background:#25334a;margin-top:12px}
+.hint{font-size:12px;color:#8290a8;margin-top:8px;line-height:1.5}
+.result-box{
+  border:1px dashed #35435d;border-radius:12px;
+  padding:22px;min-height:190px;
+}
+.empty{text-align:center;color:#8290a8;padding:35px 5px;line-height:1.7}
+.decision{font-size:24px;font-weight:800;margin:12px 0}
+.eligible{color:#55e6a4}
+.ineligible{color:#ff7588}
+.insufficient_info{color:#ffc66d}
+.evidence{margin-top:20px}
+.evidence-item{
+  padding:11px;background:#0a1220;border-radius:8px;
+  margin-top:8px;font-size:13px;color:#cbd5e1;
+}
+.message{margin-top:15px;font-size:13px;color:#ff9eaa}
+footer{text-align:center;color:#65738b;font-size:12px;padding:35px}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+  h1{font-size:29px}
+  header{padding:0 20px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ContextWar <span>AI.</span></div>
+  <div class="status">● Decision Engine</div>
+</header>
+
+<main class="container">
+  <div class="tag">EVIDENCE-BASED DECISION INTELLIGENCE</div>
+  <h1>Resolve Context.<br>Make Better Decisions.</h1>
+  <p class="subtitle">
+    Submit policies and records. ContextWar AI evaluates the available
+    evidence and returns a structured decision.
+  </p>
+
+  <div class="layout">
+
+    <section class="panel">
+      <h2>01 / Case Information</h2>
+
+      <label>Case ID</label>
+      <input id="caseId" value="CASE001">
+
+      <label>Decision Question</label>
+      <input id="question" value="Is the student eligible?">
+
+      <label>Policy Document (D1)</label>
+      <textarea id="policy">Final policy: CGPA must be at least 7.0 and students must have zero active backlogs.</textarea>
+
+      <label>Student Record (D2)</label>
+      <textarea id="record">Student academic record: CGPA is 8.2 and has zero active backlogs.</textarea>
+
+      <button class="primary" id="evaluateBtn" onclick="evaluateCase()">
+        Evaluate Case →
+      </button>
+
+      <button class="secondary" onclick="resetForm()">Reset Example</button>
+
+      <p class="hint">
+        Demo mode: Enter two documents with unique IDs.
+        The current example uses one policy and one student record.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>02 / Decision Analysis</h2>
+
+      <div class="result-box" id="result">
+        <div class="empty">
+          <div style="font-size:30px">✦</div>
+          Your decision will appear here.<br>
+          Submit the case to begin analysis.
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  ContextWar AI · Evidence-Based Decision Agent
+</footer>
+
+<script>
+async function evaluateCase(){
+  const button=document.getElementById("evaluateBtn");
+  const result=document.getElementById("result");
+
+  const payload={
+    case_id:document.getElementById("caseId").value.trim(),
+    question:document.getElementById("question").value.trim(),
+    documents:[
+      {
+        id:"D1",
+        content:document.getElementById("policy").value.trim()
+      },
+      {
+        id:"D2",
+        content:document.getElementById("record").value.trim()
+      }
+    ]
+  };
+
+  if(!payload.case_id || !payload.question ||
+     !payload.documents[0].content || !payload.documents[1].content){
+    result.innerHTML='<p class="message">Please fill all fields before evaluating.</p>';
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Analyzing...";
+  result.innerHTML='<div class="empty">Analyzing documents and evidence...</div>';
+
+  try{
+    const response=await fetch("/evaluate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.detail ? JSON.stringify(data.detail) : "API request failed");
+    }
+
+    result.innerHTML=`
+      <div style="font-size:12px;color:#8290a8">FINAL DECISION</div>
+      <div class="decision ${data.decision}">${data.decision.replace("_"," ").toUpperCase()}</div>
+      <div style="color:#94a3b8;font-size:13px">Case: ${escapeHTML(payload.case_id)}</div>
+      <div class="evidence">
+        <strong style="font-size:13px">Supporting Evidence</strong>
+        ${data.evidence.map(id=>`<div class="evidence-item">▣ &nbsp; ${escapeHTML(id)}</div>`).join("")}
+      </div>
+    `;
+  }catch(error){
+    result.innerHTML=`
+      <div class="message">Unable to evaluate case.</div>
+      <p class="hint">${escapeHTML(error.message)}</p>
+    `;
+  }finally{
+    button.disabled=false;
+    button.textContent="Evaluate Case →";
+  }
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function resetForm(){
+  document.getElementById("caseId").value="CASE001";
+  document.getElementById("question").value="Is the student eligible?";
+  document.getElementById("policy").value="Final policy: CGPA must be at least 7.0 and students must have zero active backlogs.";
+  document.getElementById("record").value="Student academic record: CGPA is 8.2 and has zero active backlogs.";
+  document.getElementById("result").innerHTML='<div class="empty">Your decision will appear here.<br>Submit the case to begin analysis.</div>';
+}
+</script>
+
+</body>
+</html>

@@ -1,5 +1,8 @@
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 
 from app.models.schemas import (
     ContextWarRequest,
@@ -13,19 +16,20 @@ from app.engine.reasoning import UnifiedReasoningEngine
 app = FastAPI(
     title="ContextWar AI",
     description="Evidence-Based AI Decision Agent",
-    version="2.0.0"
+    version="2.1.0"
 )
 
 document_agent = DocumentAgent()
 reasoning_engine = UnifiedReasoningEngine()
 
+FRONTEND_FILE = (
+    Path(__file__).parent / "static" / "index.html"
+)
+
 
 @app.get("/")
 def home():
-    return {
-        "project": "ContextWar AI",
-        "status": "running"
-    }
+    return FileResponse(FRONTEND_FILE)
 
 
 @app.get("/health")
@@ -35,9 +39,7 @@ def health():
 
 @app.post("/evaluate", response_model=ContextWarResponse)
 def evaluate_case(request: ContextWarRequest):
-
     try:
-
         processed = document_agent.process_documents(
             request.documents
         )
@@ -51,7 +53,6 @@ def evaluate_case(request: ContextWarRequest):
         )
 
     except Exception as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
